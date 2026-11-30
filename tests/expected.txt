@@ -1,0 +1,9 @@
+== linear
+epoch 1 loss 0.476399 test 9070 90.70% bits 40dbe9fd83020000
+epoch 2 loss 0.336689 test 9144 91.44% bits 40d3ba5509b60000
+== mlp
+epoch 1 loss 0.437888 test 9327 93.27% bits 40d9a85399b40000
+== cnn
+epoch 1 loss 0.520928 test 9728 97.28% bits 40de85ec21528000
+== resnet
+epoch 1 loss 1.032170 test 8470 84.70% bits 40ee3d4639468000

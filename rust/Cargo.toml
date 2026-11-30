@@ -1,0 +1,8 @@
+[package]
+name = "t-mnist-rs"
+version = "0.1.0"
+edition = "2024"
+description = "t-mnist's algorithm in plain Rust, to the bit (see ../ALGORITHM.md)"
+publish = false
+
+[dependencies]

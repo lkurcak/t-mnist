@@ -1,0 +1,7 @@
+/target/
+/rust/target/
+/.venv/
+/data/mnist/
+/data/fashion/
+__pycache__/
+/rust/target-native/
