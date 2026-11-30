@@ -1,6 +1,6 @@
 libraries = ["alloc", "std"]
 
 [dependencies]
-matrix = { git = "https://github.com/lkurcak/t-libs", rev = "7bfc7fc65d6498e7369a2ee54e6c1a1c8a5c2790", subdirectory = "matrix" }
-nn = { git = "https://github.com/lkurcak/t-libs", rev = "7bfc7fc65d6498e7369a2ee54e6c1a1c8a5c2790", subdirectory = "nn" }
-rand = { git = "https://github.com/lkurcak/t-libs", rev = "7bfc7fc65d6498e7369a2ee54e6c1a1c8a5c2790", subdirectory = "rand" }
+matrix = { git = "https://github.com/lkurcak/t-libs", rev = "b51e62904c6de977c06838df3cb8ddff3dd4511b", subdirectory = "matrix" }
+nn = { git = "https://github.com/lkurcak/t-libs", rev = "b51e62904c6de977c06838df3cb8ddff3dd4511b", subdirectory = "nn" }
+rand = { git = "https://github.com/lkurcak/t-libs", rev = "b51e62904c6de977c06838df3cb8ddff3dd4511b", subdirectory = "rand" }
