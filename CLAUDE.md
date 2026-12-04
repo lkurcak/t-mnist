@@ -10,10 +10,17 @@ for all its programs, is t-lang's `BACKLOG.md` (the ML path:
 `backlog/ml-path.md` there).
 
 - `main.t` is the program's root (the command line and the models),
-  `train.t` the epochs and testing, `idx.t` MNIST's files. `ALGORITHM.md`
+  `train.t` the epochs and testing, `idx/` MNIST's files (a package, so
+  both programs read them). `gpu/` is a second program, with its own
+  `t.toml`, that trains the same models on an NVIDIA GPU with t-libs'
+  `nn_gpu`, the same bits: it links `libcuda`, which CI hasn't got, so
+  `tests/run.sh` checks it everywhere and runs it only where it's
+  installed. `ALGORITHM.md`
   says what it does to the operation, so `rust/` (a Cargo crate) can do
   the same; a change to what T computes changes ALGORITHM.md and Rust in
-  the same change, and `tests/run.sh` checks the bits agree.
+  the same change, and `tests/run.sh` checks the bits agree. A change to
+  what `nn` computes comes with a pin bump of t-libs: `nn_gpu` changes
+  with it, so the GPU agrees too.
 - `torch/train.py` is PyTorch's, on one thread, from the same initial
   weights and batches. It needs `python3 -m venv .venv &&
   .venv/bin/pip install torch numpy --index-url
@@ -28,7 +35,8 @@ for all its programs, is t-lang's `BACKLOG.md` (the ML path:
   baseline x86-64 (no `-march=native`), on the owner's Ryzen 9 7950X.
 - CI pins a `t` release (`t-version` + `t-sha256` in .github/workflows/t.yml,
   which calls forge's shared t-ci.yml); forge bumps it after each t-lang
-  release. t-libs is a git dependency pinned by `rev` in `t.toml`.
+  release. t-libs is a git dependency pinned by `rev` in `t.toml`, and
+  in `idx/t.toml` and `gpu/t.toml`, all at the same commit.
 - What got in the way is in t-libs' `FRICTION.md` (the library's) and
   `FRICTION.md` here (the program's).
 - `git` over ssh doesn't work in Claude's shell: push and fetch over https

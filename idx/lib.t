@@ -1,6 +1,7 @@
 //! IDX files, MNIST's format: a magic number, each dimension's size, then
 //! the bytes, big-endian. Images are `idx3` (count, rows, columns) and
-//! labels `idx1` (count).
+//! labels `idx1` (count). A package of its own, so the trainer on the CPU,
+//! `main.t`, and the one on the GPU, `gpu/main.t`, both read them.
 
 use alloc::list::List;
 use alloc::string::String;
@@ -9,7 +10,7 @@ use std::fs::Fs;
 
 /// What went wrong reading a data set.
 #[derive(Discard)]
-pub enum Error {
+export enum Error {
     /// The file couldn't be read.
     Io(String, std::io::Error),
     /// The file isn't what it should be.
@@ -18,7 +19,7 @@ pub enum Error {
 
 impl Error {
     /// What went wrong, for a person.
-    pub fn message(&self) -> String with alloc {
+    export fn message(&self) -> String with alloc {
         match self {
             Error::Io(path, e) => String::of(&f"{path}: {e}"),
             Error::Bad(path, why) => String::of(&f"{path}: {why}"),
@@ -41,11 +42,14 @@ fn word(b: &[u8], at: usize) -> Option<u32> with {} {
 /// A data set: images, a row of `side * side` values from 0 to 1 each, and
 /// their labels.
 #[derive(Discard)]
-pub struct Set { pub images: Matrix<f32>, pub labels: { l: List<u8> | l.len() == images.rows() } }
+export struct Set {
+    export images: Matrix<f32>,
+    export labels: { l: List<u8> | l.len() == images.rows() },
+}
 
 /// Reads `dir`'s `prefix-images-idx3-ubyte` and `prefix-labels-idx1-ubyte`
 /// (`prefix` is `train` or `t10k`), each pixel over 255.
-pub fn read(fs: &Fs, dir: &str, prefix: &str) -> Result<Set, Error> with {alloc, panic} {
+export fn read(fs: &Fs, dir: &str, prefix: &str) -> Result<Set, Error> with {alloc, panic} {
     let ipath = String::of(&f"{dir}/{prefix}-images-idx3-ubyte");
     let lpath = String::of(&f"{dir}/{prefix}-labels-idx1-ubyte");
     let ib = match fs.read(ipath.as_str()) {

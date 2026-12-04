@@ -12,17 +12,15 @@
 //! run gives the same numbers every time, to the bit, and so does
 //! `rust/`'s, which does the same in Rust.
 
-mod idx;
 mod train;
 
 use alloc::string::String;
+use idx::Set;
 use nn::conv::{Conv2d, MaxPool2d, MeanPool};
 use nn::dense::{Linear, Relu};
 use nn::{Layer, Residual, Seq};
 use rand::Rng;
 use std::Os;
-
-use crate::idx::Set;
 
 /// What to train, and how.
 #[derive(Copy, Discard)]
