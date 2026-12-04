@@ -8,7 +8,7 @@
 use std::ops::Range;
 
 use super::{Layer, bound, draw};
-use crate::matrix::{Matrix, add, axpy, mul, mul_add};
+use crate::matrix::{Matrix, add, axpy, mul, mul_nt};
 use crate::rng::Rng;
 
 /// The columns `ox` of an output row `ow` wide whose pixel `kx` across in
@@ -144,16 +144,18 @@ impl Conv2d {
     }
 }
 
-/// `dw += g pᵀ`, by transposing `p` and multiplying, and each bias's
-/// gradient, its channel's, in order.
+/// Adds the image's `g pᵀ` to `dw`, each element of it added in order from
+/// 0, by transposing `p` and multiplying; and to each bias's gradient, the
+/// sum of its channel's, in order from 0.
 fn gradients_of(dw: &mut Matrix, db: &mut [f32], g: &Matrix, p: &Matrix) {
-    mul_add(g, &p.transpose(), dw);
+    let t = mul_nt(g, p);
+    add(dw.as_mut_slice(), t.as_slice());
     for (d, row) in db.iter_mut().zip(g.row_iter()) {
-        let mut s = *d;
+        let mut s = 0.0f32;
         for &v in row {
             s += v;
         }
-        *d = s;
+        *d += s;
     }
 }
 

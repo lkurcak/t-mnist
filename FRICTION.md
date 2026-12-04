@@ -2,8 +2,9 @@
 
 What got in the way of writing t-mnist in T, labelled as t-libs' log is:
 **gap**, **by design**, **unsure**, **works**. Most of it was in the
-library, and is in t-libs' `FRICTION.md`, "Matrices and neural networks".
-Written against `t` 0.116.0.
+library, and is in t-libs' `FRICTION.md`, "Matrices and neural networks"
+and "`nn` on the GPU". Written against `t` 0.116.0; the GPU's against
+0.123.0.
 
 ## Strings — unsure
 
@@ -42,3 +43,24 @@ after every epoch of every model, and Rust's port matched on the first
 build: T's floats do what IEEE 754 says, one rounding an operation, no
 fused multiply-add and no reordered sums, and its `exp` and `ln` are
 correctly rounded.
+
+## A GPU only where there is one — by design, for now
+
+A package that says `links = ["cuda"]` links `libcuda` into every program
+that depends on it, used or not, and CI has no NVIDIA driver, so a
+`--gpu` flag of `main.t` would stop it building there. The trainer on the
+GPU is a second program, `gpu/main.t`, with its own `t.toml`; what both
+read, MNIST's files, moved to a package of its own, `idx/`, that each
+depends on by path (t-lang's backlog has a manifest of several programs).
+Loading the library when it's first called, as `dlopen` does, would let
+one program run either way.
+
+## The same loop, twice — unsure
+
+`gpu/main.t`'s `epoch` and `correct` are `train.t`'s again, as a CPU
+layer and a GPU one are of different traits (`nn::Layer` and
+`nn_gpu::Layer`), and their batches of different types. Most of the
+difference is where batches come from: on the GPU, the whole set is copied
+once and each batch's rows chosen there, by indices copied once an epoch,
+and the losses are read back after the epoch, not after each batch, so the
+host never waits for the GPU in between.

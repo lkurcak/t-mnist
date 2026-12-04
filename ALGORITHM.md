@@ -81,8 +81,11 @@ layers takes that row as it is (PyTorch's `flatten`).
     `W[o][j] * P[j][p]`, `j` from 0 up), then `z[o][p] = z[o][p] + b[o]`;
     the image's output is `z`, row by row. Keeps each image's `P`.
   - backward, image by image, `g` the image's gradient as `out` by `oh *
-    ow`: `dw = dw + g Pᵀ` (`dw[o][j] = dw[o][j] + g[o][p] * P[j][p]`, `p`
-    from 0 up); `db[o] = db[o] + g[o][p]`, `p` from 0 up; then the
+    ow`: `dw = dw + g Pᵀ`, the image's `g Pᵀ` first (`t[o][j]` from `0.0`,
+    adding `g[o][p] * P[j][p]`, `p` from 0 up), then `dw[o][j] = dw[o][j] +
+    t[o][j]`; `db[o] = db[o] + s`, `s` from `0.0` adding `g[o][p]`, `p` from
+    0 up; each image's sums apart, so a GPU can take every image's at once
+    and give the same bits (`gpu/`); then the
     patches' gradient `dP = Wᵀ g` (`dP[j][p]` from `0.0`, adding `W[o][j] *
     g[o][p]`, `o` from 0 up), and the image's gradient, from all `0.0`, adds
     each `dP[j][oy * ow + ox]` to the pixel it came from, `j` from 0 up and
@@ -115,8 +118,8 @@ does it the same way so it's the language that's compared:
   order as four passes, with `c` read and written once (`axpy4`).
 - `dw = dw + xᵀ dy` (Linear) runs `k` (the batch's row) four at a time
   outside, `i` inside, `axpy4` along `dw[i]`.
-- `dw = dw + g Pᵀ` (Conv2d) transposes `P` and multiplies; `dx = dy wᵀ`
-  (Linear) transposes `w` and multiplies.
+- `g Pᵀ` (Conv2d) transposes `P` and multiplies; `dx = dy wᵀ` (Linear)
+  transposes `w` and multiplies.
 
 ## Loss
 

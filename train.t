@@ -1,12 +1,11 @@
 //! Training by minibatches, and testing.
 
 use alloc::list::List;
+use idx::Set;
 use matrix::Matrix;
 use nn::Layer;
 use nn::loss::softmax_cross_entropy;
 use rand::Rng;
-
-use crate::idx::Set;
 
 /// The rows of `set`'s images at `which`, as a batch, and their labels.
 fn gather(

@@ -6,18 +6,22 @@ written in [T](https://github.com/lkurcak/t-lang) with
 model, a two-layer perceptron, LeNet-5 and a small residual network,
 trained by plain minibatch SGD from seeded weights. Beside it, the same
 algorithm in Rust (`rust/`), which prints the same bits after every epoch,
-and PyTorch (`torch/`) on one thread, from the same initial weights and the
-same batches.
+PyTorch (`torch/`) on one thread, from the same initial weights and the
+same batches, and T on an NVIDIA GPU (`gpu/`, with t-libs' `nn_gpu`), which
+prints the same bits too.
 
 ```text
 $ data/get.sh                       # MNIST and Fashion-MNIST, checked
 $ t build --release -o target/t-mnist main.t
 $ target/t-mnist cnn                # MODEL [DIR] [EPOCHS]
-epoch 1 loss 0.520928 train 6.947 s test 9728 97.28% bits 40de85ec21528000
+epoch 1 loss 0.520285 train 6.874 s test 9741 97.41% bits 40de7c4723b48000
+$ t build --release -o target/t-mnist-gpu gpu/main.t
+$ target/t-mnist-gpu cnn            # the same, on the GPU
+epoch 1 loss 0.520285 train 0.675 s test 9741 97.41% bits 40de7c4723b48000
 ```
 
 `ALGORITHM.md` says what it computes, to the operation; `tests/run.sh`
-checks T and Rust agree to the bit.
+checks T and Rust agree to the bit, and the GPU where it has one.
 
 ## Results
 
@@ -28,13 +32,13 @@ epoch. T is `t build --release` (0.116.1, clang 23); Rust `cargo build
 builds by default. PyTorch 2.15 on one thread, which picks AVX-512 kernels
 at run time.
 
-| Model | Epochs | T | Rust | PyTorch | T and Rust | PyTorch |
-|---|---|---|---|---|---|---|
-| linear | 5 | 0.13 | 0.13 | 0.20 | 92.00% | 92.00% |
-| mlp, 784–128–10 | 10 | 0.70 | 0.72 | 0.43 | 97.68% | 97.67% |
-| cnn, LeNet-5 | 5 | 6.9 | 7.6 | 3.9 | 98.02% | 98.01% |
-| resnet | 3 | 33.7 | 35.1 | 10.3 | 96.82% | 95.87% |
-| cnn on Fashion-MNIST | 5 | 6.9 | 7.8 | 4.2 | 88.47% | 88.07% |
+| Model | Epochs | T | Rust | PyTorch | T, GPU | T and Rust | PyTorch |
+|---|---|---|---|---|---|---|---|
+| linear | 5 | 0.13 | 0.13 | 0.20 | 0.19 | 92.00% | 92.00% |
+| mlp, 784–128–10 | 10 | 0.70 | 0.72 | 0.43 | 0.24 | 97.68% | 97.67% |
+| cnn, LeNet-5 | 5 | 6.9 | 7.6 | 3.9 | 0.68 | 98.07% | 98.01% |
+| resnet | 3 | 33.7 | 35.1 | 10.3 | 1.9 | 96.88% | 95.87% |
+| cnn on Fashion-MNIST | 5 | 6.9 | 7.8 | 4.2 | 0.68 | 88.47% | 88.07% |
 
 - **T against Rust** (the same algorithm, written the same way): the same
   bits after every epoch of every model, and as fast or a little faster.
@@ -45,6 +49,13 @@ at run time.
   AVX-512 and fused multiply-adds, and block the products for the caches.
   Built `-march=native`, T's LeNet takes 5.6 s an epoch and its MLP 0.47
   (Rust 5.8 and 0.46), the same bits, as nothing fuses or reorders.
+- **On the GPU** (an RTX 5070, `nn_gpu`, t 0.123.0): the same bits as the
+  CPU after every epoch, as each of its kernels adds in the order the CPU
+  does, a thread an element. LeNet-5 ten times as fast as a core, the
+  residual net eighteen; the linear model slower, as a batch's launches
+  take longer than its arithmetic. Every kernel is the plainest, with no
+  shared memory or tiles, so the GPU is busy all the time but each kernel
+  uses a little of it.
 - The residual net is plain: no batch norm, plain SGD, He's initial
   weights for its convolutions. It learns slower than LeNet at first.
 
