@@ -1,8 +1,8 @@
 libraries = ["alloc", "std"]
 
 [dependencies]
-cuda = { git = "https://github.com/lkurcak/t-libs", rev = "0538c904b68c45f781cf38305cbd3a102257cae6", subdirectory = "cuda" }
+cuda = { git = "https://github.com/lkurcak/t-libs", rev = "4d9e9c38c4a034f712076cf762380c869711a3d1", subdirectory = "cuda" }
 idx = { path = "../idx" }
-matrix = { git = "https://github.com/lkurcak/t-libs", rev = "0538c904b68c45f781cf38305cbd3a102257cae6", subdirectory = "matrix" }
-nn_gpu = { git = "https://github.com/lkurcak/t-libs", rev = "0538c904b68c45f781cf38305cbd3a102257cae6", subdirectory = "nn_gpu" }
-rand = { git = "https://github.com/lkurcak/t-libs", rev = "0538c904b68c45f781cf38305cbd3a102257cae6", subdirectory = "rand" }
+matrix = { git = "https://github.com/lkurcak/t-libs", rev = "4d9e9c38c4a034f712076cf762380c869711a3d1", subdirectory = "matrix" }
+nn_gpu = { git = "https://github.com/lkurcak/t-libs", rev = "4d9e9c38c4a034f712076cf762380c869711a3d1", subdirectory = "nn_gpu" }
+rand = { git = "https://github.com/lkurcak/t-libs", rev = "4d9e9c38c4a034f712076cf762380c869711a3d1", subdirectory = "rand" }
